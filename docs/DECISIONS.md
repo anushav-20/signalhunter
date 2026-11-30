@@ -16,3 +16,19 @@
 
 **Decision:** FastAPI routes stay thin; logic takes a `Session` and returns plain data.
 **Why:** it can be unit-tested directly and reused from Celery tasks, flows and scripts.
+
+## ADR 4: Dead-letter table instead of dropping or blocking
+
+**Decision:** events that fail after `MAX_ATTEMPTS` (or are malformed) are stored in `dead_letters` with payload, error and attempts; they can be replayed or discarded.
+**Why:** a transient outage must not lose events, and one poison message must not block the stream.
+**Trade-off:** someone has to look at the queue; replay is manual.
+
+## ADR 5: One processing function for every source
+
+**Decision:** the API, the Celery task and the Kafka consumer all call `process_with_dlq`.
+**Why:** retries, de-duplication and dead-lettering behave identically however an event arrives.
+
+## ADR 6: Signed webhooks bypass the API key
+
+**Decision:** when `WEBHOOK_SECRET` is set, `/webhooks/*` is authenticated by an HMAC of the raw body instead of `X-API-Key`.
+**Why:** external senders cannot be given our API key, but they can sign payloads.

@@ -6,13 +6,16 @@ import re
 from .config import settings
 
 
+def _client():
+    import anthropic
+
+    return anthropic.Anthropic(api_key=settings.anthropic_api_key)
+
+
 def ask_claude(system: str, prompt: str, max_tokens: int = 800) -> str | None:
     if not settings.anthropic_api_key:
         return None
-    import anthropic
-
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
-    msg = client.messages.create(
+    msg = _client().messages.create(
         model=settings.claude_model, max_tokens=max_tokens, system=system,
         messages=[{"role": "user", "content": prompt}],
     )
