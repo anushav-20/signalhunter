@@ -9,6 +9,7 @@ from starlette.responses import Response
 
 from . import analytics
 from .alerts import daily_report
+from .security import require_api_key
 from .db import get_db, init_db
 from .events import IncomingEvent
 from .models import Account, Alert, Event, Outcome, ScoreHistory
@@ -24,7 +25,8 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="SignalHunter", description="Real-time buying intent detection", lifespan=lifespan)
+app = FastAPI(title="SignalHunter", description="Real-time buying intent detection", lifespan=lifespan,
+              dependencies=[Depends(require_api_key)])
 
 
 @app.get("/health")

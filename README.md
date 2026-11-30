@@ -1,7 +1,7 @@
 # SignalHunter — Real-Time Buying Intent Detection Engine
 
 [![CI](https://github.com/anushav-20/signalhunter/actions/workflows/ci.yml/badge.svg)](https://github.com/anushav-20/signalhunter/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-5%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-8%20passing-brightgreen)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.11x-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
@@ -135,7 +135,7 @@ curl -XPOST localhost:8000/webhooks/events -H 'content-type: application/json' \
 curl localhost:8000/reports/daily
 ```
 
-Interactive API docs are served at `http://localhost:8000/docs`.
+Interactive API docs are served at `http://localhost:8000/docs`. To require a key, start with `API_KEY=mysecret` and send `-H 'X-API-Key: mysecret'`.
 
 ## Scripts
 
@@ -162,7 +162,7 @@ tests             # Pytest suite
 
 ## Testing
 
-**5 automated tests** run in CI on every push and pull request.
+**8 automated tests** run in CI on every push and pull request.
 
 | Layer | Examples |
 | --- | --- |
@@ -170,6 +170,7 @@ tests             # Pytest suite
 | **Scoring** | Time decay, weak-signal combination, saturation of repeated signals |
 | **Pipeline** | Duplicate events, alert suppression, same-hour web visit duplicates |
 | **History and analytics** | Score and event history, 404 for unknown accounts, conversion by signal, daily report |
+| **Authentication** | Off by default; 401 for a missing or wrong key; `/health`, `/metrics` and docs stay public |
 
 ```bash
 pytest -q
@@ -182,7 +183,8 @@ Tests run fully offline against in-memory SQLite. External services (Claude, Hub
 - Secrets come from environment variables; none are committed.
 - All input is validated by Pydantic; unknown event kinds and malformed domains are rejected.
 - Slack failures are swallowed and recorded (`sent=0`) so they never lose an alert.
-- **Not included yet:** webhook authentication (shared secret or signature) and rate limiting.
+- **API key authentication:** set `API_KEY` and every route except `/health`, `/metrics` and the docs requires an `X-API-Key` header (constant-time comparison). It is off by default for local development. In Swagger UI use the **Authorize** button.
+- **Not included yet:** per-source webhook signatures and rate limiting.
 
 ## Configuration
 
@@ -191,6 +193,7 @@ All configuration is read from environment variables in `app/config.py`. Copy `.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///./signalhunter.db` | Database connection |
+| `API_KEY` | _(empty)_ | Empty = no authentication; set to require the `X-API-Key` header |
 | `ANTHROPIC_API_KEY` | _(empty)_ | Empty = template explanations |
 | `SLACK_WEBHOOK_URL` | _(empty)_ | Empty = alerts are stored but not posted |
 | `REDIS_URL` | `redis://localhost:6379/0` | Celery broker |
@@ -204,7 +207,7 @@ All configuration is read from environment variables in `app/config.py`. Copy `.
 
 ## Future improvements
 
-1. **Webhook signatures** and API keys per source.
+1. **Webhook signatures** and a separate API key per event source.
 2. **Kafka consumer** that calls `process_event` for high-volume streams.
 3. **Per-rep routing** using account ownership from the CRM.
 4. **Learned weights** fitted from recorded outcomes instead of hand-set ones.
