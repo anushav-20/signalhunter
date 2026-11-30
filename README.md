@@ -30,6 +30,7 @@ SignalHunter watches business signals and tells sales reps when a company looks 
 ## Contents
 
 - [Why I built this](#why-i-built-this)
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [How it works (diagrams)](#how-it-works)
 - [Quick start](#quick-start)
@@ -51,6 +52,26 @@ I built SignalHunter around one sentence: _“build signal detection, lead scori
 - **Honest scoring:** old signals decay, repeated weak signals saturate, and meaningful combinations get a bonus.
 - **No alert fatigue:** an alert fingerprint of account, score band and signal set stops repeat notifications.
 - **Measurable:** recorded outcomes let you see which signals actually lead to deals.
+
+## Screenshots
+
+These are real screenshots of the running API: Swagger UI (`/docs`) calling the endpoints against seeded demo data (Claude is not configured, so AI fields come from the built-in fallbacks).
+
+| API overview (Swagger UI) | Event intake and rescoring |
+| --- | --- |
+| ![API overview (Swagger UI)](docs/screenshots/api-overview.webp) | ![Event intake and rescoring](docs/screenshots/event-intake.webp) |
+
+| Account history: events and score changes | Alerts with signal explanations |
+| --- | --- |
+| ![Account history: events and score changes](docs/screenshots/account-history.webp) | ![Alerts with signal explanations](docs/screenshots/alerts.webp) |
+
+| Daily opportunity report | Signal analytics and scoring performance |
+| --- | --- |
+| ![Daily opportunity report](docs/screenshots/daily-report.webp) | ![Signal analytics and scoring performance](docs/screenshots/analytics.webp) |
+
+| Prometheus metrics | |
+| --- | --- |
+| ![Prometheus metrics](docs/screenshots/metrics.webp) | |
 
 ## Features
 
