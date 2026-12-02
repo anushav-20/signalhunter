@@ -203,6 +203,22 @@ app/models.py          # Accounts, events, score history, alerts, outcomes, dead
 tests                  # Pytest suite (Postgres test in `tests/test_postgres.py`)
 ```
 
+## Architecture
+
+- `app/main.py`: FastAPI routes, dead-letter endpoints, Prometheus metrics
+- `app/events.py`: Event schema, normalisation and idempotent storage
+- `app/scoring.py`: Decay, saturation and combo scoring
+- `app/alerts.py`: Interpretation, Slack, alert suppression, daily report
+- `app/analytics.py`: Signal frequency, lift and scoring performance
+- `app/pipeline.py`: validate → store → rescore → alert, retries and dead-letter handling, replay
+- `app/tasks.py`: Celery task (`acks_late`)
+- `app/kafka_consumer.py`: Kafka source adapter
+- `app/security.py`: API key and webhook signatures
+- `app/models.py`: Accounts, events, score history, alerts, outcomes, dead letters
+- `tests`: Pytest suite (Postgres test in `tests/test_postgres.py`)
+
+More detail, including the reasoning behind the main choices, is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
 ## Testing
 
 **18 automated tests**: 17 run in the main CI job, 1 needs PostgreSQL, each in its own CI job.
@@ -270,6 +286,12 @@ All configuration is read from environment variables in `app/config.py`. Copy `.
 - **AWS:** the same image runs on ECS Fargate or App Runner. Use RDS PostgreSQL for `DATABASE_URL` and ElastiCache Redis for `REDIS_URL`, and run the worker as a second service from the same image.
 - **Monitoring:** Prometheus scrapes `/metrics` (see `monitoring/prometheus.yml`); add it as a Grafana data source.
 - **CI:** `.github/workflows/ci.yml` runs the tests and builds the Docker image.
+
+## Extending the project
+
+- **New signal type:** extend the event schema and normalisation in `app/events.py`, then give it weight in `app/scoring.py`.
+- **New alert channel:** add it beside the Slack integration in `app/alerts.py`.
+- **New event source:** write an adapter like `app/kafka_consumer.py` that feeds `app/pipeline.py`.
 
 ## Future improvements
 
